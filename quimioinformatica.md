@@ -12,13 +12,7 @@ Buena parte del trabajo de cualquier bioinformático que se precie es encontrar 
 
 Su director, el Dr. Dolittle, que trabaja hace varios años en el virus de la inmunodeficiencia bovina (BIV), ha obtenido financiamiento para iniciar un proyecto de **reposicionamiento de drogas **que le permitiría llevar adelante un *screening* in vitro de hasta 10 compuestos. Supongamos que hemos sido asignados la tarea de **hallar inhibidores de la asp-proteasa C3A de ****_virus de inmunodeficiencia humana 1_**** (VIH-1). **Esta enzima, *también llamada Proteasa V1 o HIV-1 Protease *a secas, es una aspartyl proteasa esencial en el ciclo de vida del virus, dado que participa en la maduración de la poliproteína viral que dará lugar a una retrotranscriptasa, una integrasa, una RNAsa H y a sí misma. Esta idea para nada caprichosa (o sí?) surge de una simple hipótesis: **dado que ambos, HIV-1 y BIV pertenecen al mismo grupo taxonómico, los inhibidores confirmados de la proteasa V1 de HIV-1 tendrán altas chances de inhibir la aspartyl proteasa del BIV (que llamaremos BV1)***.*
 
-* * *
-
-
-> *¿Están de acuerdo con la hipótesis de su director?¿Qué podrían hacer para estar seguros de que vale la pena profundizar en ella?*
-
-* * *
-
+> ¿Están de acuerdo con la hipótesis de su director?¿Qué podrían hacer para estar seguros de que vale la pena profundizar en ella?
 
 Supongamos que deciden seguir adelante con la propuesta del Dr. Dolittle y buscar los compuestos que nos pidió para comenzar cuanto antes nuestro screening. Lo único que tenemos hasta ahora es la secuencia de un cDNA de la BV1 y el *Uniprot accession number *de su ortólogo en HIV-1 (V1, Q72874)
 
@@ -69,21 +63,15 @@ TDR Targets ([(4)](https://www.zotero.org/google-docs/?JSzuJ4) es un recurso qui
 
 [http://tdrtargets.org/drugs/view?mol_id=16501](http://tdrtargets.org/drugs/view?mol_id=16501#targets-similar)
 
-* * *
-
-
-*Naveguen por las fichas del compuesto en cada repositorio y revisen cada una de las secciones que ofrecen ¿Para qué podrían usar esta información? *
-
-* * *
-
+> Naveguen por las fichas del compuesto en cada repositorio y revisen cada una de las secciones que ofrecen ¿Para qué podrían usar esta información?
 
 A esta altura ya habrán notado que con solo buscar el target en ChEMBL pueden obtener una lista de candidatos clínicos para éste. Supongamos que tomaron esta lista para pasarle a su director
 
-<table>
-  <tr>
-    <td>Compuesto</td>
-    <td>SMILES</td>
-  </tr>
+<table style="font-size:80%">
+  <thead>
+    <th>Compuesto</th>
+    <th>SMILES</th>
+  </head>
   <tr>
     <td>AMPRENAVIR</td>
     <td>CC(C)CN(C[C@@H](O)[C@H](Cc1ccccc1)NC(=O)O[C@H]2CCOC2)S(=O)(=O)c3ccc(N)cc3</td>
@@ -122,22 +110,12 @@ A esta altura ya habrán notado que con solo buscar el target en ChEMBL pueden o
   </tr>
   <tr>
     <td>LOPINAVIR
-
-
-
 </td>
     <td>CC(C)[C@H](N1CCCNC1=O)C(=O)N[C@H](C[C@H](O)[C@H](Cc2ccccc2)NC(=O)COc3c(C)cccc3C)Cc4ccccc4</td>
   </tr>
 </table>
 
-
-* * *
-
-
-Intenten visualizar estos compuestos. A ojo, ¿pueden ver alguna característica en común? 
-
-* * *
-
+> Intenten visualizar estos compuestos. A ojo, ¿pueden ver alguna característica en común? Usando [MarvinJS](https://marvinjs-demo.chemaxon.com/) copien y peguen los smiles en el editor. 
 
 Unos meses después, su director les comunica por email que ninguno de estos compuestos pudo inhibir satisfactoriamente la BV1 (si desconfiaron del planteo inicial, ya deben saber más o menos a qué podría deberse este fallo, y si no, ¡es hora de corroborarlo!). 
 
@@ -148,9 +126,7 @@ Para expandir un poco el espacio de búsqueda, vamos a salirnos del top-10 de ca
 Este dataset contiene más de 5000 compuestos y necesitaremos elegir los mejores, para llevárselos a nuestro director y que él decida cuáles vamos a comprar y probar. Esto implica generar una librería de *screening*. En líneas generales vamos a querer:
 
 * Compuestos lo más *druglike* posible.
-
 * Sin compuestos muy similares entre sí.
-
 * Con amplia diversidad de grupos funcionales.
 
 Dado que ahora el número de compuestos que vamos a manejar es muy grande, sería inviable analizarlos objetivamente "a ojo". Por lo que para la construcción y el análisis de esta librería utilizaremos R y algunas librerías bien específicas de este lenguaje para trabajar con compuestos químicos ([ChemmineR](http://www.bioconductor.org/packages/release/bioc/vignettes/ChemmineR/inst/doc/ChemmineR.html)[(5)](https://www.zotero.org/google-docs/?hsbiI7)) y hacer clustering en función de sus características ([fmcsR](http://www.bioconductor.org/packages/devel/bioc/html/fmcsR.html)[(6)](https://www.zotero.org/google-docs/?fhnU6N)). 
@@ -241,12 +217,9 @@ druglike.sdfset.data <- unique(rbind(lip,gho))
 write.table(set.filtrado.data[,cansmi], file="druglike.list",row.names=F,col.names=F,quote=F,sep="\t")
 convertFormatFile("SMI","SDF","druglike.list","drugllibrary(data.table)ike.sdf")
 ```
-* * *
 
+> ¿Cuántas moléculas quedaron en el dataset luego de utilizar los filtros medchem?¿Cómo cambiaron las características fisicoquímicas de los compuestos en la librería?
 
-¿Cuántas moléculas quedaron en el dataset luego de utilizar los filtros medchem?¿Cómo cambiaron las características fisicoquímicas de los compuestos en la librería?
-
-* * *
 
 
 Habiendo aplicado el filtro de *drug-likeness* podemos continuar con los filtros de redundancia que son, conceptual y computacionalmente más complejos. Hemos logrado, hasta ahora, una colección de compuestos con características deseables y no muy similares entre sí, pero … ¿cómo sabemos si nuestra librería no tiene uno o más grupos funcionales super-representados? Esto es ¿Cómo identificamos moléculas suficientemente distintas pero con motivos estructurales repetidos?
