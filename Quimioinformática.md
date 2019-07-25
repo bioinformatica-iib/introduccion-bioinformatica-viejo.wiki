@@ -23,27 +23,18 @@ Su director, el Dr. Dolittle, que trabaja hace varios años en el virus de la in
 Supongamos que deciden seguir adelante con la propuesta del Dr. Dolittle y buscar los compuestos que nos pidió para comenzar cuanto antes nuestro screening. Lo único que tenemos hasta ahora es la secuencia de un cDNA de la BV1 y el *Uniprot accession number *de su ortólogo en HIV-1 (V1, Q72874)
 
 
-  **BV1 Sequence cDNA:**
+##### BV1 Sequence cDNA:
 
-  >BV1 cDNA
+    >BV1 cDNA
+    ccgcaggtgaccctgtggcagcgcccgctggtgaccattaaaattggcggccagctgaaa
+    gaagcgctgctgtgcaccggcgcggatgataccgtgctggaagaaatgagcctgccgggc
+    cgctggaaaccgaaaatgattggcggcattggcggctttattaaagtgcgccagtatgat
+    cagattctgattgaaatttgcggccataaagcgattggcaccgtgctgattggcccgacc
+    ccggtgaacattattggccgcaacctgctgacccagattggctgcaccctgaacttt
 
-  ccgcaggtgaccctgtggcagcgcccgctggtgaccattaaaattggcggccagctgaaa
-
-  gaagcgctgctgtgcaccggcgcggatgataccgtgctggaagaaatgagcctgccgggc
-
-  cgctggaaaccgaaaatgattggcggcattggcggctttattaaagtgcgccagtatgat
-
-  cagattctgattgaaatttgcggccataaagcgattggcaccgtgctgattggcccgacc
-
-  ccggtgaacattattggccgcaacctgctgacccagattggctgcaccctgaacttt
-
-  >BV1 Aspartyl Protease, putative
-
-  pqvtlwqrplvtikiggqlkeall**c**tga**dd**tvleemslpgrwkpkmiggiggfikvrqyd
-
-  qilieicghkaigtvligptpvniigrnlltqigctlnf
-
-* * *
+    >BV1 Aspartyl Protease, putative
+    pqvtlwqrplvtikiggqlkeall**c**tga**dd**tvleemslpgrwkpkmiggiggfikvrqyd
+    qilieicghkaigtvligptpvniigrnlltqigctlnf
 
 
 Para hallar estos inhibidores, una alternativa que ha acompañado a los investigadores desde antaño, es la búsqueda bibliográfica. Es evidente que esto podría llevarnos un tiempo…
@@ -152,7 +143,7 @@ Unos meses después, su director les comunica por email que ninguno de estos com
 
 Para expandir un poco el espacio de búsqueda, vamos a salirnos del top-10 de candidatos clínicos y utilizaremos todos los compuestos reportados con evidencia de inhibición de la proteasa V1. 
 
-<link al dataset sdf>
+[link al dataset sdf](#)
 
 Este dataset contiene más de 5000 compuestos y necesitaremos elegir los mejores, para llevárselos a nuestro director y que él decida cuáles vamos a comprar y probar. Esto implica generar una librería de *screening*. En líneas generales vamos a querer:
 
@@ -168,77 +159,55 @@ A medida que vayamos avanzando en la construcción de nuestra librería, iremos 
 
 Diríjanse al servidor R de la cursada y abran el script **_quimioinfo.R_****. **Allí encontraremos que las primeras líneas setean el directorio de trabajo y cargan el multi-SDF con todos nuestros compuestos candidatos.
 
-	 # Cargamos las librerías a utilizar
 
-	 library(data.table)
+```R
+# Cargamos las librerías a utilizar
+library(data.table)
+library(ChemmineR)
+library(ggplot2)
+library(plotly)
+library(gridExtra)
+library(fmcsR)
 
-	 library(ChemmineR)
-
-	 library(ggplot2)
-
-	 library(plotly)
-
-	 library(gridExtra)
-
-	 library(fmcsR)
-
-	 # Seteamos directorio de trabajo y cargamos dataset
-
-	 setwd("/home/lioneluranl/Downloads")
-
-	 sdfset <- read.SDFset("all-V1inhibs.sdf")
+# Seteamos directorio de trabajo y cargamos dataset
+setwd("/home/lioneluranl/Downloads")
+sdfset <- read.SDFset("all-V1inhibs.sdf")
+```
 
 El primer paso para empezar a filtrar es confirmar que todos los compuestos en el dataset han sido cargados correctamente y son válidos para trabajar.
 
-	 # Removemos compuestos no válidos y duplicados, si los hubiera
-
-	 valid <- validSDF(sdfset)
-
-	 sdfset <- sdfset[valid]
-
-	 apset <- sdf2ap(sdfset)
-
-	 duplicates <- as.data.table(cmp.duplicated(apset, type=2))[CLSZ_100 > 1]
-
-	 apdups <- cmp.duplicated(apset, type=1)
-
-	 nodup.sdfset <- sdfset[which(!apdups)]
-
-	 nodup.apset<- apset[which(!apdups)]
-
+```R
+# Removemos compuestos no válidos y duplicados, si los hubiera
+valid <- validSDF(sdfset)
+sdfset <- sdfset[valid]
+apset <- sdf2ap(sdfset)
+duplicates <- as.data.table(cmp.duplicated(apset, type=2))[CLSZ_100 > 1]
+apdups <- cmp.duplicated(apset, type=1)
+nodup.sdfset <- sdfset[which(!apdups)]
+nodup.apset<- apset[which(!apdups)]
+```
 Caractericemos ahora fisicoquímicamente la librería y visualicemos. 
 
-	 # Caracterización fisicoquímica
+```R
+# Caracterización fisicoquímica
+nodup.sdfset.data <- as.data.table(propOB(nodup.sdfset))
 
-	 nodup.sdfset.data <- as.data.table(propOB(nodup.sdfset))
+# Plotear 
+plotLibrary <- function(OBData){
+    plotear <- list("MW","MR","TPSA","logP")
+    plots <- list()
+    for(feature in plotear){
+        p <- ggplot(OBData[,feature, with=F], aes_string(feature))+
+        geom_histogram(aes(y = ..density..), binwidth=density(as.list(OBData[,feature, with=F])[[feature]])$bw) +
+        geom_density(fill="red", alpha = 0.2)        
+        plots[[feature]] <- p
+    }
 
-	 # Plotear 
+    do.call("grid.arrange", c(plots, ncol=2))
+}
 
-	 plotLibrary <- function(OBData){
-
-	   plotear <- list("MW","MR","TPSA","logP")
-
-	   plots <- list()
-
-	   for(feature in plotear){
-
-	     p <- ggplot(OBData[,feature, with=F], aes_string(feature))+
-
-	       geom_histogram(aes(y = ..density..), binwidth=density(as.list(OBData[,feature, with=F])[[feature]])$bw) +
-
-	       geom_density(fill="red", alpha = 0.2)
-
-	     #p <- ggplotly(p)
-
-	     plots[[feature]] <- p
-
-	   }
-
-	   do.call("grid.arrange", c(plots, ncol=2))
-
-	 }
-
-	 plotLibrary(nodup.sdfset.data)
+plotLibrary(nodup.sdfset.data)
+```
 
 Ejecutando este código deberíamos ver algo así:
 
@@ -247,47 +216,31 @@ Ejecutando este código deberíamos ver algo así:
 Nótese con cuánta facilidad podemos obtener las características fisicoquímicas de grandes volúmenes de datos usando ChemmineR. En el fondo, lo que está haciendo este paquete, en realidad, es usar [OpenBabel](http://openbabel.org/wiki/Main_Page) [(7)](https://www.zotero.org/google-docs/?I4LGMj), un programa quimioinformático con amplia variedad de herramientas de cálculo y análisis de compuestos químicos. Este programa puede utilizarse en windows con una conveniente interfaz gráfica y, en linux, usando la línea de comando. No exploraremos en este práctico el uso de OpenBabel directamente, pero recomendamos tenerlo en cuenta para experimentos quimioinformáticos más pequeños que el que se propone en este TP. 
 
 Hasta aquí solo hemos caracterizado nuestra colección inicial. Aplicaremos ahora nuestros primeros filtros. Es importante entender que los filtros que vamos a aplicar aquí, aunque muy utilizados en el campo del desarrollo de drogas, no ofrecen garantía alguna de que los compuestos seleccionados serán bioactivos. Las características seleccionadas responden a observaciones empíricas sobre lo que está (y funciona) en el mercado farmacéutico pero no hay verdadera evidencia biológica que los soporte. También cabe mencionar que, aunque en este trabajo vamos a estar aplicando algunos conceptos de química medicinal, la idea no es que se las aprendan (ni memoricen, ni se anoten en el machete, ni ni ni), dado que escapa al alcance del TP y la asignatura. 
+```R
+# Filtramos todo lo que no queremos según reglas de medchem
+# Lipinsky
+# MW < 500 Da
+# logP < 5
+# HBD < 5
+# HBA < 10
+lip <- nodup.sdfset.data[MW<500 & logP <5 & (HBA1 + HBA2) < 10 & HBD <5]
 
-	 # Filtramos todo lo que no queremos según reglas de medchem
+# Ghose Filter
+# -0.4 < logP < 5.6
+# 40 < MR < 130
+# 180 < MW < 480
+# TPSA < 140
+# 20 < Natoms < 70 *
+# Rotable bonds < 10 *
+gho <- nodup.sdfset.data[(logP < 5.6 & logP > -0.4) & (MR>40 & MR<130) & (MW>180 & MW<480) & (TPSA < 140)]
 
-	 # Lipinsky
+# Finalmente juntamos ambas colecciones de compuestos
+druglike.sdfset.data <- unique(rbind(lip,gho))
 
-	 # MW < 500 Da
-
-	 # logP < 5
-
-	 # HBD < 5
-
-	 # HBA < 10
-
-	 lip <- nodup.sdfset.data[MW<500 & logP <5 & (HBA1 + HBA2) < 10 & HBD <5]
-
-	 # Ghose Filter
-
-	 # -0.4 < logP < 5.6
-
-	 # 40 < MR < 130
-
-	 # 180 < MW < 480
-
-	 # TPSA < 140
-
-	 # 20 < Natoms < 70 *
-
-	 # Rotable bonds < 10 *
-
-	 gho <- nodup.sdfset.data[(logP < 5.6 & logP > -0.4) & (MR>40 & MR<130) & (MW>180 & MW<480) & (TPSA < 140)]
-
-	 # Finalmente juntamos ambas colecciones de compuestos
-
-	 druglike.sdfset.data <- unique(rbind(lip,gho))
-
-	 # Y lo exportamos para usar luego
-
-	 write.table(set.filtrado.data[,cansmi], file="druglike.list",row.names=F,col.names=F,quote=F,sep="\t")
-
-	 convertFormatFile("SMI","SDF","druglike.list","drugllibrary(data.table)ike.sdf")
-
+# Y lo exportamos para usar luego
+write.table(set.filtrado.data[,cansmi], file="druglike.list",row.names=F,col.names=F,quote=F,sep="\t")
+convertFormatFile("SMI","SDF","druglike.list","drugllibrary(data.table)ike.sdf")
+```
 * * *
 
 
@@ -301,68 +254,54 @@ Habiendo aplicado el filtro de *drug-likeness* podemos continuar con los filtros
 Revisen, por ejemplo, los compuestos CMP12 y CMP16. ¿Notan alguna similitud?¿Qué tiene en común? 
 
 Nuevamente, podemos recorrer a "a ojo" la librería e ir seleccionando nuestros mejores candidatos. Esta siempre es una opción, pero con grandes librerías (normalmente se trabaja con colecciones incluso más grandes que la que estamos usando), podría llevar muchísimo tiempo. Nuestra mejor opción, en estos casos, es utilizar algoritmos que permitan identificar *grafos* parecidos (o superpuestos), como el MCS* (Maximum common subgraph)*. 
-
-	 # Como último filtro, vamos a aplicar criterios de MCS para minimizar la redundancia de grupos funcionales
-
-	 # y así diversificar nuestra librería
-
-	 # Matrix de distancias MCS <- Esto tarda MUCHO así que lo vamos a cargar directamente 
-
-	 #d<-sapply(cid(singlet.druglike.sdfset),function(x) fmcsBatch(singlet.druglike.sdfset[x],singlet.druglike.sdfset,au=0, bu=0, matching.mode="aromatic")[,"Overlap_Coefficient"]) 
-
-	 #write.table(d,file="mcs.distmatrix.tsv",row.names=T,col.names=T,quote=F,sep="\t")
+```R
+# Como último filtro, vamos a aplicar criterios de MCS para minimizar la redundancia de grupos funcionales
+# y así diversificar nuestra librería
+# Matrix de distancias MCS <- Esto tarda MUCHO así que lo vamos a cargar directamente 
+#d<-sapply(cid(singlet.druglike.sdfset),function(x) fmcsBatch(singlet.druglike.sdfset[x],singlet.druglike.sdfset,au=0, bu=0, matching.mode="aromatic")[,"Overlap_Coefficient"]) 
+#write.table(d,file="mcs.distmatrix.tsv",row.names=T,col.names=T,quote=F,sep="\t")
+```
 
 Como esto es computacionalmente muy costoso, ya lo hemos calculado y puesto a su disposición en la carpeta del TP. Pueden cargarlo directamente: 
-
-	 ddf <- as.data.frame(read.csv(file="mcs.distmatrix.tsv",sep="\t"))
+```R
+ddf <- as.data.frame(read.csv(file="mcs.distmatrix.tsv",sep="\t"))
+```
 
 A continuación aplicaremos lo que ya hemos aprendido sobre *clustering* para agregar los compuestos en nuestra colección y, de esa manera, poder elegir 1 o 2 de cada grupo, reduciendo significativamente el número de candidatos a ensayar. Como saben, establecer el número de *clusters* a generar no es para nada trivial y suele precisar de conocimiento adicional acerca del problema. En este caso, nosotros no tenemos conocimiento alguno que pueda ayudarnos, por lo que haremos un análisis de silueta en busca del número de clusters que, matemáticamente, ofrece la mejor silueta.
 
 Usaremos las librería *clusters* y *factoextra*, que permiten hacer análisis de silueta en un solo llamado: 
-
-	 # Estimación de número de clusters
-
-	 k.plot <- fviz_nbclust(ddf, kmeans, method = "silhouette", k.max=100)
-
-	 which.max(k.plot$data$y) # 70
-
+```R
+# Estimación de número de clusters
+k.plot <- fviz_nbclust(ddf, kmeans, method = "silhouette", k.max=100)
+which.max(k.plot$data$y) # 70
+```
 ![image alt text](image_2.png)
 
 Según este análisis, nuestra mejor opción es 70 aunque, como ven, la variación es prácticamente muy pequeña por encima de 20. Intentemos clusterizar en 20, 50 y 70, para comparar los candidatos que integran cada grupo. 
 
-	 # Generación de clusters 
-
-	 k.clusters.70 <- kmeans(ddf,70)$cluster
-
-	 k.clusters.70.dt<-data.table(CMP=names(k.clusters.70),ClustID=k.clusters.70)
-
-	 k.clusters.50 <- kmeans(ddf,50)$cluster
-
-	 k.clusters.50.dt<-data.table(CMP=names(k.clusters.50),ClustID=k.clusters.50)
-
-	 k.clusters.20 <- kmeans(ddf,20)$cluster
-
-	 k.clusters.20.dt<-data.table(CMP=names(k.clusters.20),ClustID=k.clusters.20)
+```R
+# Generación de clusters 
+k.clusters.70 <- kmeans(ddf,70)$cluster
+k.clusters.70.dt<-data.table(CMP=names(k.clusters.70),ClustID=k.clusters.70)
+k.clusters.50 <- kmeans(ddf,50)$cluster
+k.clusters.50.dt<-data.table(CMP=names(k.clusters.50),ClustID=k.clusters.50)
+k.clusters.20 <- kmeans(ddf,20)$cluster
+k.clusters.20.dt<-data.table(CMP=names(k.clusters.20),ClustID=k.clusters.20)
+```
 
 Fíjense qué pasó con los compuestos "CMP16" y “CMP12” en cada caso. ¿Fueron agrupados en alguna estrategia? 
 
 Ahora veamos cómo son los tamaños que cada cluster
-
-	 # Veamos el tamaño de los clusters
-
-	 k.clusters.20.size <- unique(k.clusters.20.dt[,N:=.N,by="ClustID"][order(-N)][,.(ClustID,N)])
-
-	 k.clusters.50.size <- unique(k.clusters.50.dt[,N:=.N,by="ClustID"][order(-N)][,.(ClustID,N)])
-
-	 k.clusters.70.size <- unique(k.clusters.70.dt[,N:=.N,by="ClustID"][order(-N)][,.(ClustID,N)])
-
-	 p20<-ggplot(k.clusters.20.size,aes(x=reorder(ClustID,-N),y=N))+geom_bar(stat="Identity")
-
-	 p50<-ggplot(k.clusters.50.size,aes(x=reorder(ClustID,-N),y=N))+geom_bar(stat="Identity")
-
-	 p70<-ggplot(k.clusters.70.size,aes(x=reorder(ClustID,-N),y=N))+geom_bar(stat="Identity")
-
-	 grid.arrange(p20,p50,p70,nrow=3)
+```R
+# Veamos el tamaño de los clusters
+k.clusters.20.size <- unique(k.clusters.20.dt[,N:=.N,by="ClustID"][order(-N)][,.(ClustID,N)])
+k.clusters.50.size <- unique(k.clusters.50.dt[,N:=.N,by="ClustID"][order(-N)][,.(ClustID,N)])
+k.clusters.70.size <- unique(k.clusters.70.dt[,N:=.N,by="ClustID"][order(-N)][,.(ClustID,N)])
+p20<-ggplot(k.clusters.20.size,aes(x=reorder(ClustID,-N),y=N))+geom_bar(stat="Identity")
+p50<-ggplot(k.clusters.50.size,aes(x=reorder(ClustID,-N),y=N))+geom_bar(stat="Identity")
+p70<-ggplot(k.clusters.70.size,aes(x=reorder(ClustID,-N),y=N))+geom_bar(stat="Identity")
+grid.arrange(p20,p50,p70,nrow=3)
+```
 
 Independientemente de qué cluster es más grande o más pequeño dentro de cada estrategia, ¿qué podría decirse del tamaño de clusters a medida que aumentamos el k? ¿Les parece razonable? Intenten visualizar los compuestos que integran clusters pequeños y clusters grandes en cada una de las estrategias de clustering. Pueden partir de la segmentación más grande (k=70), elegir algunos compuestos y ver cómo se agrupan éstos en las demás segmentaciones. 
 
@@ -370,23 +309,21 @@ Independientemente de qué cluster es más grande o más pequeño dentro de cada
 
 Finalmente su director, que ya está ansioso por gastar su dinero bien habido, les dice que elijan 50 compuestos (y que lo quiere para ayer). Sin mucho tiempo para seguir analizando, deciden utilizar la segmentación de k = 50, y tomar un compuesto de cada grupo para armar la librería final.
 
-	 # Dado que vamos a agarrar uno al azar, setamos una semilla para que el resultado sea reproducible
-
-	 set.seed(1)
-
-	 libreria<-k.clusters.50.dt[,sample(CMP,1),by = ClustID][order(ClustID)]
-
-	 singlet.druglike.sdfset.final <- singlet.druglike.sdfset[libreria[,V1]]
-
-	 SDFDataTable(singlet.druglike.sdfset.final)
+```R
+# Dado que vamos a agarrar uno al azar, setamos una semilla para que el resultado sea reproducible
+set.seed(1)
+libreria<-k.clusters.50.dt[,sample(CMP,1),by = ClustID][order(ClustID)]
+singlet.druglike.sdfset.final <- singlet.druglike.sdfset[libreria[,V1]]
+SDFDataTable(singlet.druglike.sdfset.final)
+```
 
 Su director está muy conforme con la librería propuesta y adquirió todos los compuestos. Después de algunos duros meses de trabajo, solo uno de los compuestos, CMP439, mostró capacidad inhibitoria suficiente de la BV1 en ensayos *in vitro*. En un intento desesperado por salvar su tesis, le proponen a su director buscar en la colección original algunos compuestos relacionados a CMP439.
 
-	 clust <- k.clusters.50.dt[CMP=="CMP439"][,ClustID]
-
-	 libreria.min <- unique(k.clusters.50.dt[ClustID==clust][,CMP])
-
-	 singlet.druglike.sdfset.final.min<-singlet.druglike.sdfset[libreria.min]SDFDataTable(singlet.druglike.sdfset.final.min)
+```R
+clust <- k.clusters.50.dt[CMP=="CMP439"][,ClustID]
+libreria.min <- unique(k.clusters.50.dt[ClustID==clust][,CMP])
+singlet.druglike.sdfset.final.min<-singlet.druglike.sdfset[libreria.min]SDFDataTable(singlet.druglike.sdfset.final.min)
+```
 
 Aunque solo algunos de estos nuevos compuestos tiene capacidad inhibitoria: CMP448, CMP439, CMP326 y CMP209, este enriquecimiento sugiere que hay algo inherente a este grupo de moléculas que les confiere actividad. ¿Qué puede ser?
 
