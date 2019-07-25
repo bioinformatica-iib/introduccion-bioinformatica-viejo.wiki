@@ -4,6 +4,8 @@
 
 ## Docentes invitados
 
-## Programa 
+## Programa Teórico
+
+## Programa Prático
 
 
