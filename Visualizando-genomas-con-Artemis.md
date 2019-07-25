@@ -1,6 +1,4 @@
-## 	Visualización de genomas usando Artemis/ACT
-
-## 	Artemis
+## 	Visualización de genomas usando Artemis
 
 ### Introducción:
 
