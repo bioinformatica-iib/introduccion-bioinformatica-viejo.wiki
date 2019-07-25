@@ -9,5 +9,6 @@
 ## Programa Prático
 - [Visualizando genomas con Artemis](Visualizando-genomas-con-Artemis)
 - [Genómica comparativa con ACT](Genómica-Comparativa-con-ACT)
+- [Quimiogenómica](quimiogenomica)
 
 
