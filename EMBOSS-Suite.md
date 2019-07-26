@@ -1,17 +1,12 @@
-  <link data-require="bootstrap-css@3.1.1" data-semver="3.1.1" rel="stylesheet" href="//netdna.bootstrapcdn.com/bootstrap/3.1.1/css/bootstrap.min.css" />
-  <link data-require="fontawesome@4.1.0" data-semver="4.1.0" rel="stylesheet" href="//netdna.bootstrapcdn.com/font-awesome/4.1.0/css/font-awesome.min.css" />
-  <link rel="stylesheet" href="https://cdn.rawgit.com/toopay/bootstrap-markdown/master/css/bootstrap-markdown.min.css" />
-
 ## EMBOSS Toolbox
 
 ### Introducción:
 
-<div class="alert alert-warning">wat up</div>
-
-[EMBOSS](http://emboss.sourceforge.net/) es una suite bioinformática con una multitud de herramientas elementales en biología molecular y genética. Creada y mantenida por [EMBnet](http://www.embnet.org/), EMBOSS es la clase de herramientas que siempre es mejor tener que no tener, a pesar de que todo lo que podemos hacer con ésta, también lo podemos hacer *manualmente* (esto es, en papel o con algún software específico). No obstante, la conveniencia radica en que el software no solo maneja información biológica en varios formatos para realizar distintos tipos de tareas, sino que además lo hace muy rápidamente (lo cual significa que es computacionalmente escalable) y con esfuerzo mínimo, dado que el suite provee al usuario con una interfaz unificada para todas las aplicaciones. La lista de herramientas disponibles es ENORME:
+[EMBOSS](http://emboss.sourceforge.net/) es una *suite* bioinformática con una multitud de herramientas elementales en biología molecular y genética. Creada y mantenida por [EMBnet](http://www.embnet.org/), EMBOSS es la clase de herramientas que siempre es mejor tener que no tener, a pesar de que todo lo que podemos hacer con ésta, también lo podemos hacer *manualmente* (esto es, en papel o con algún software específico). La conveniencia radica en que el software no solo maneja información biológica en varios formatos para realizar distintos tipos de tareas, sino que además lo hace muy rápidamente (lo cual significa que es computacionalmente escalable) y con esfuerzo mínimo, dado que la *suite* provee al usuario con una interfaz unificada para todas las aplicaciones. La lista de herramientas disponibles es ENORME:
 
 #### Lista de utilidades en EMBOSS Suite
-
+<details title="Ver lista completa">
+<summary>Ver lista completa</summary>
 <table>
    <tr>
       <th>Program name</th>
@@ -1556,5 +1551,104 @@
 </table>
 
 </table>
+</details>
 
 La verdad sea dicha, todos los biotecnológos hemos jugado (o jugamos) con secuencias de ácidos nucleicos o aminoácidos, y lo hemos hecho incluso sin saber que esta clase de herramientas existe: Así como podemos irnos de camping sin una de esas herramientas suizas multipropósito, también es cierto que podemos armar estrategias de clonado o hacer alineamientos múltiples sin EMBOSS. 
+
+En el TP de hoy vamos a familiarizarnos con EMBOSS y algunas herramientas del paquete, aplicándolas al diseño de una estrategia de clonado, puntualmente para diseñar/optimizar proteinas para expresion recombinante heteróloga. 
+
+En los últimos años, se ha simplificado cuantiosamente la ejecución de un proceso de clonado/expresión; por un lado gracias a la aparición de múltiples herramientas de Ing. Genética y por la posibilidad de sintetizar largas secuencias de ácidos nucleicos *in vitro*, lo que quita el peso de *levantar un gen* de interés o la posibilidad de *meter errores* durante la PCR que ejecutamos para hacerlo. Para este TP,consideraremos que nuestro director tiene cajoneado un groupón de 2x1 en ADN sintético que está por vencer y que, por ende, podemos usar.
+
+En lineas generales vamos a:
+
+1. Seleccionar vector/host
+2. Identificar estrategia de clonado (sitios de restriccion a usar)
+3. Identificar construcciones y adiciones (His-tag, C-ter solubility tag, epitope FLAGs, etc)
+4. Optimizar codones para ese host
+
+### Manos a la obra!
+
+Comencemos por instalar EMBOSS en nuestro sistema. Para esto vamos a encender nuestra máquina virtual con Bio-Linux y, una vez encendida, vamos a abrir la linea de comando. Alli ingresaremos
+
+```Bash
+sudo apt-get install emboss emboss-data emboss-doc
+```
+> ¿Se acuerdan qué son estos comandos? Si no se acuerdan, siempre pueden acudir al manual:
+```Bash
+man sudo
+man apt-get
+```
+
+El paquete EMBOSS ya está instalado en las máquinas virtuales porque la *Distro* (así le decimos los algo-informáticos a las *distribuciones o paquetes* de un sistema operativo) Bio-Linux ya viene con muchas utilidades pre-instaladas para empezar a trabajar lo antes posible; entre ellas EMBOSS suite.
+
+#### 1. Entrada en calor
+
+Para familiarizarnos con EMBOSS, comencemos por buscar qué herramientas vamos a usar durante el TP. Si emboss-doc está instalado, se puede ver la documentación de los paquetes en la linea de comando. Ya sabemos que vamos a estar optimizando codones para algún organismo así que arranquemos por ahí: 
+Para buscar comandos que hacen cosas, usar `wossname` con palabras clave (en inglés, ej: 'codon'). El comando `wossname` nos da una lista de comandos asociados con esas palabras clave y lo que hace cada programa.
+
+```Bash
+wossname codon
+
+    Find programs by keywords in their short description
+    SEARCH FOR 'CODON'
+    cai         Calculate codon adaptation index
+    checktrans  Report STOP codons and ORF statistics of a protein
+    chips       Calculate Nc codon usage statistic
+    codcmp      Codon usage table comparison
+    codcopy     Copy and reformat a codon usage table
+    cusp        Create a codon usage table from nucleotide sequence(s)
+    cutgextract Extract codon usage tables from CUTG database
+    syco        Draw synonymous codon usage statistic plot for a nucleotide sequence
+
+wossname restriction
+
+    Find programs by keywords in their short description
+    SEARCH FOR 'RESTRICTION'
+    rebaseextract Process the REBASE database for use by restriction enzyme applications
+    recoder       Find restriction sites to remove (mutate) with no translation change
+    redata        Retrieve information from REBASE restriction enzyme database
+    remap         Display restriction enzyme binding sites in a nucleotide sequence
+    restover      Find restriction enzymes producing a specific overhang
+    restrict      Report restriction enzyme cleavage sites in a nucleotide sequence
+    showseq       Display sequences with features in pretty format
+    silent        Find restriction sites to insert (mutate) with no translation change    
+
+```
+Si queremos consultar el manual de alguna aplicación en particular, como por ejemplo `cusp`, lo que haremos será usar el comando `tfm`
+
+```Bash
+tfm cusp
+    Display full documentation for an application cusp
+
+    Wiki
+
+    The master copies of EMBOSS documentation are available at
+    http://emboss.open-bio.org/wiki/Appdocs on the EMBOSS Wiki.
+
+    Please help by correcting and extending the Wiki pages.
+
+    Function
+
+    Create a codon usage table from nucleotide sequence(s)
+
+    Description
+
+    cusp calculates a codon usage table for one or more nucleotide coding
+    sequences and writes the table to file.
+
+    The codon usage table gives for each codon: i. Sequence of the codon.
+    ii. The encoded amino acid. iii. The proportion of usage of the codon
+    among its redundant set, i.e. the set of codons which code for this
+    codons amino acid. iv. The expected number of codons, given the input
+    sequence(s), per 1000 bases. v. The observed number of codons in the
+    input sequences.
+
+    Usage
+
+    Here is a sample session with cusp
+
+    ....
+
+```
+
+#### 2. Instalar la base de datos de enzimas de restriccion (REBASE) y configurarla para que la pueda usar EMBOSS
