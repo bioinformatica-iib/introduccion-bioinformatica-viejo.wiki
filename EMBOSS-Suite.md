@@ -1,3 +1,4 @@
+<link rel="stylesheet" href="style.css">
 ## EMBOSS Toolbox
 
 ### Introducción:
@@ -1618,6 +1619,7 @@ Si queremos consultar el manual de alguna aplicación en particular, como por ej
 
 ```Bash
 tfm cusp
+    
     Display full documentation for an application cusp
 
     Wiki
@@ -1652,3 +1654,44 @@ tfm cusp
 ```
 
 #### 2. Instalar la base de datos de enzimas de restriccion (REBASE) y configurarla para que la pueda usar EMBOSS
+
+Bajar los archivos withrefm.907 y proto.907 desde [aquí](ftp://ftp.neb.com/pub/rebase/) o desde [aquí](ftp://ftp.ebi.ac.uk/pub/databases/rebase)... aunque ya deberían estar descargados en la carpeta del TP. 
+
+(hoy la ultima version es 907, mañana esto puede cambiar!)
+
+```R
+rebaseextract -infile withrefm.907 -protofile proto.907
+```
+> ¿Qué estamos haciendo acá? ¿Qué hace `rebaseextract`?
+
+#### 3. Construir tabla de frecuencias de uso de codones
+
+Para poder calcular la tabla de uso de codones, podemos usar `cusp`, de EMBOSS. Por si no recurdan, del manual de cusp (`tfm cusp` en la linea de comando), "*cusp calculates a codon usage table for one or more nucleotide coding sequences and writes the table to file*".
+
+Esto significa que necesitaremos un FASTA conteniendo secuencias codificantes. Pueden usar BioMart para conseguir la secuencia codificante de su organismo de interés. 
+
+![Frecuencia de uso de codones](images/EMBOSS/codon-freq.png)
+
+Para bacterias, seguir instrucciones en 
+https://www.ncbi.nlm.nih.gov/genome/doc/ftpfaq/
+*How can I download RefSeq data for all complete bacterial genomes?*. 
+
+Pueden bajar un resumen de todos los proyectos genoma disponibles para descargar en la base de datos RefSeq: 
+```Bash
+wget ftp://ftp.ncbi.nlm.nih.gov/genomes/refseq/bacteria/assembly_summary.txt
+```
+Una vez descargado el resumen, podemos buscar entre todas las secuencias cuáles podrían interesarnos. Prueben usando distintos comandos de unix, como ``grep``, ``awk`` y ``cat`` para obtener el link ftp de todas las secuencias de *E. coli* de la cepa BL21 (comunmente utilizada para expresión heteróloga).
+
+<details>
+<summary>Ver links</summary>
+<div class="alert alert-light">
+ftp://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/009/565/GCF_000009565.1_ASM956v1
+ftp://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/022/665/GCF_000022665.1_ASM2266v1
+ftp://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/000/023/665/GCF_000023665.1_ASM2366v1
+</div>
+</details>
+
+También pueden buscar en el apartado ["Genome"](https://www.ncbi.nlm.nih.gov/genome/) del NCBI a su organismo de interés hasta dar con la secuencia de referencia. 
+
+
+

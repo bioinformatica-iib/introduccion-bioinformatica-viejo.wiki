@@ -1,3 +1,4 @@
+<link rel="stylesheet" href="style.css">
 ## Genómica comparativa: ACT
 
 ### Introducción:
@@ -15,15 +16,19 @@ Para hacer la comparación, pueden usar bl2seq (BLAST 2 Sequences), ya sea en la
 
 	bl2seq -m T -i file -j file2 -p blastn -D 1 > output
 
-donde -m T (Mega BLAST = True) indica a BLAST que debe usar el algoritmo ​Mega BLAST para hacer el alineamiento y -D 1 le indica que el formato de output sea tabular, que es el formato que requiere ACT.
+donde `-m T` (Mega BLAST = True) indica a BLAST que debe usar el algoritmo ​**Mega BLAST** para hacer el alineamiento y `-D 1` le indica que el formato de output sea tabular, que es el formato que requiere ACT.
 
 También pueden usar blastall para comparar dos secuencias, pero en este caso el archivo file2 es lo que BLAST considera la 'base de datos' de manera que tiene que estar indexado (usando el comando formatdb, ver la [Guía correspondiente](home)
 
 	formatdb -p F -i file2 blastall -n T -i file1 -d file2 -p blastn -m 8 > output
 
-También pueden generar el archivo de comparación online usando [Double ACT](http://www.hpa-bioinfotools.org.uk/pise/double_actv2.html&sa=D&ust=1548712235812000). Copiar los dos archivos de las secuencias y el de comparación a una carpeta local en la computadora donde estés trabajando. Abrir el programa ACT que se encuentra en la carpeta Bioinformática en el desktop de todas las computadoras. Cuando se abre un proyecto, el programa pide como entrada los tres archivos que se acaban de copiar.
+Si ninguna de las anteriores fuera una opción, pueden generar el archivo de comparación online usando [Double ACT](http://www.hpa-bioinfotools.org.uk/pise/double_actv2.html&sa=D&ust=1548712235812000). 
+
+Ahora que tenemos todo lo necesario, copien los dos archivos de las secuencias y el de comparación a una carpeta local en la computadora donde estés trabajando. Abrir el programa ACT que se encuentra en la carpeta Bioinformática en el desktop de todas las computadoras. **Cuando se abre un proyecto, el programa pide como entrada los tres archivos que se acaban de copiar**.
 
 Una vez que está el proyecto abierto es posible buscar ORFs en cada una de las secuencias de la misma forma que se hace en Artemis. Busquen regiones compartidas en ambos serogrupos, regiones que estén presentes en el primer subgrupo y no en el segundo y viceversa.
+
+![Sintenia](images/ACT/genome-arrangements.png)
 
 ## 	Short Read Mapping
 
@@ -31,11 +36,16 @@ Artemis le permite al usuario cargar, ver y editar archivos de EMBL/Genbank (NCB
 
 ### Objetivos:
 
-i) Mostrar como los datos de lectura de secuenciación de nueva generación pueden ser visualizados en Artemis junto a la secuencia de referencia escogida. ii) Mostrar como se puede visualizar datos de variación genética en Artemis.
+<div class="alert alert-dark">
+<ol>
+	<li>Mostrar como los datos de lectura de secuenciación de nueva generación pueden ser visualizados en Artemis junto a la secuencia de referencia escogida.</li>
+	<li>Mostrar como se puede visualizar datos de variación genética en Artemis.</li>
+</ol>
+</div>
 
-Introducción al ejercicio:
+### Introducción al ejercicio:
 
-Chlamydia trachomatis es uno de los patógenos humanos de mayor prevalencia en el mundo, causando una variedad de infecciones. Es la causa principal de enfermedades transmitidas sexualmente, se estima que solo en el año 1999 ocurrieron 91 millones de infecciones. Adicionalmente, es también la causa líder de infecciones de ceguera prevenibles con aproximadamente 84 millones de personas que tienen la enfermedad. Las cepas de transmisión sexual pueden ser subdivididas en aquellas que están restringidas al tracto intestinal y aquellos tipos más invasivos como la linfogranuloma venerea o LGV biovar. A pesar de las grandes diferencias en el sitio de infección y la severidad de la enfermedad hay pocas y pequeñas diferencias que distinguen cualquiera de las diferentes cepas de C. trachomatis, como verán a continuación, la mayoría de las variaciones ocurren al nivel de SNPs.
+*Chlamydia trachomatis* es uno de los patógenos humanos de mayor prevalencia en el mundo, causando una variedad de infecciones. Es la causa principal de enfermedades transmitidas sexualmente, se estima que solo en el año 1999 ocurrieron 91 millones de infecciones. Adicionalmente, es también la causa líder de infecciones de ceguera prevenibles con aproximadamente 84 millones de personas que tienen la enfermedad. Las cepas de transmisión sexual pueden ser subdivididas en aquellas que están restringidas al tracto intestinal y aquellos tipos más invasivos como la linfogranuloma venerea o LGV biovar. A pesar de las grandes diferencias en el sitio de infección y la severidad de la enfermedad hay pocas y pequeñas diferencias que distinguen cualquiera de las diferentes cepas de C. trachomatis, como verán a continuación, la mayoría de las variaciones ocurren al nivel de SNPs.
 
 ### El ejemplo:
 
@@ -78,7 +88,7 @@ Cada lectura de secuencia está representada por cuatro lineas.
 - 3ra línea. `+` Separador entre la secuencia y la calidad.
 - 4ta línea. Calidad de la secuencia. Hay un caracter para cada nucleótido. El caracter está asociado a un puntaje de calidad de cada nucleótido, lo cual está codificado de la siguiente forma: cada caracter representa un número (N°) según el código decimal [​ASCII](http://www.elcodigoascii.com.ar/&sa=D&ust=1548712235819000), y la calidad se define cómo este número menos 33. ¿Y cómo se asocia esto a la probabilidad de error (p) de la base asignada? así: `(N° - 33) = cálidad`
 
-Calculen la probabilidad de error (p) de las bases con caracteres de calidad '>' y '6'. ¿Coincide con la premisa de que las lecturas de secuencia tienden a tener más errores al final que al principio?.
+> Calculen la probabilidad de error (p) de las bases con caracteres de calidad '>' y '6'. ¿Coincide con la premisa de que las lecturas de secuencia tienden a tener más errores al final que al principio?.
 
 ### Ejercicio
 
@@ -113,7 +123,6 @@ Ambos comandos se tomarán un poco de tiempo ya que son muchas las lecturas a al
 
 
 	bwa sampe L2_cat.fasta F.sai R.sai NV_1.fastq NV_2.fastq > mapping.sam  
-
 
 > ##### Nota:
 >'sample' es para lecturas apareadas. 'mapping.sam' determina el nombre del archivo de salida que sera creado en formato SAM. El formato SAM ( Sequence Alignment Map) es un formato genérico para guardar grandes cantidades de secuencias de nucleótidos alineadas. Crear nuestra salida en formato SAM nos permite utilizar un paquete de software complementario denominado "Samtools".
@@ -169,7 +178,7 @@ Hay otras maneras de visualizar la información de las lecturas alineadas. Cada 
 Es difícil ver la utilidad de algunas de estas funciones sin buenos ejemplos biológicos. Así que para ver uno, diríjanse, como deseen, hacia el final de la secuencia o a la posición 1043000. Ajusten la vista de tal forma que puedan ver la ventana de lecturas apiladas y el gráfico de cobertura. Noten dos cosas:
 
 1. La profundidad de la cobertura se incrementa al comienzo del "DNA feature" indicado con una línea marrón.
-1. La cobertura cae a cero dentro de una región de este "DNA feature".
+2. La cobertura cae a cero dentro de una región de este "DNA feature".
 
 ¿A que se puede deber?
 
@@ -177,7 +186,7 @@ La respuesta al primer interrogante es que la secuencia que esta visualizando es
 
 Aquí es donde la vista de tamaño inferido ('inferred size view') es realmente útil. Cambien la vista, como antes, a 'inferred size' y usen la escala logarítmica ( esto lo realizan chequeando la caja 'Use log Scale' en en el mismo menú que abren para cambiar las vistas de las lecturas mapeadas). Nuevamente ajusten el tamaño de las ventanas para ver las lecturas sobre la región que nos interesa. Lo que observarán es que el tamaño inferido de las lecturas pareadas a los lados de esta zona es mucho mayor al tamaño normal observado por fuera de esta región. No observándose ninguna línea gris uniendo lecturas pareadas dentro del rango normal de tamaño cruzando esta región. Esto es indicativo de una deleción en la cepa secuenciada comparada con la referencia.
 
-¿Ya intuyen porque esta cepa no era detectada en el ensayo diagnóstico estándar?
+> ¿Ya intuyen porque esta cepa no era detectada en el ensayo diagnóstico estándar?
 
 #### Visualización de múltiples archivos BAM
 
@@ -238,19 +247,54 @@ Ahora leeremos en Artemis el archivo BCF que recien crearon. Para esto diríjans
 Aquí abajo se lista el esquema de colores utilizado para las variantes en el panel de BCF. Noten que a su vez se incluyen los indels. Muevanse a lo largo de la secuencia y encuentren busquen algunas delas variantes.
 
 #### Esquema de colores por defecto
-* Variante A ----------- Verde
-* Variante G ----------- Azúl 
-* Variante T ----------- Negro
-* Variante C ----------- Rojo 
-* Alelos múltiples ----- Naranja, con un círculo en la punta
-* Inserciones ---------- Magente
-* Deleciones ----------- Gris 
-* Sin variación -------- Gris claro
-
-#### Sinónimos / No sinónimos
-* SNP sinónimo --------- Rojo
-* SNP no sinónimo ------ Azul
-
+<div class="alert alert-light">
+<table>
+	<thead>
+		<th> Variante </th>
+		<th> Identificador </th>
+	<thead>
+	<tr>
+		<td>Variante A</td>
+		<td>Verde</td>
+	</tr>
+	<tr>
+		<td>Variante G</td>
+		<td>Azúl</td>
+	</tr>
+	<tr>
+		<td>Variante T</td>
+		<td>Negro</td>
+	</tr>
+	<tr>
+		<td>Variante C</td>
+		<td>Rojo</td>
+	</tr>
+	<tr>
+		<td>Alelos múltiples</td>
+		<td>Naranja, con un círculo en la punta</td>
+	</tr>
+	<tr>
+		<td>Inserciones</td>
+		<td>Magenta</td>
+	</tr>
+	<tr>
+		<td>Deleciones</td>
+		<td>Gris</td>
+	</tr>
+	<tr>
+		<td>Sin variación</td>
+		<td>Gris claro</td>
+	</tr>
+	<tr>
+		<td>SNP sinónimo</td>
+		<td>Rojo</td>
+	</tr>
+	<tr>
+		<td>SNP no sinónimo</td>
+		<td>Azul</td>
+	</tr>									
+</table>
+</div>
 
 ### Puntuación de calidad
 
