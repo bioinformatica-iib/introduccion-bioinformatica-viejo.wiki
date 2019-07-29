@@ -1,5 +1,5 @@
 <link rel="stylesheet" href="style.css" />
-Se pueden usar algunas clases de bootstrap adicionales para dar estilo:
+<p style="red">Se pueden usar algunas clases de bootstrap adicionales para dar estilo:</p>
 
 ```HMTL
 <div class="alert alert-primary" role="alert">
