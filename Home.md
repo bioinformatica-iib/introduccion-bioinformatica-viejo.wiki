@@ -12,9 +12,9 @@
 - **Dr. Nicolás Palopoli**
 
 ## Programa Teórico
-1. [Experimentos Bioinformáticos](experimentosBioinformaticos2019.pdf)
-2. [Conceptos básicos de computación, algoritmos](IntroduccionComputacion2019.pdf)
-3. [Bases de datos](basesDeDatos2019.pdf)
+1. [Experimentos Bioinformáticos](Teoricas/1 - Experimentos Bioinformáticos.pdf)
+2. [Conceptos básicos de computación, algoritmos](Teoricas/2 - Conceptos Basicos Computacion.pdf)
+3. [Bases de datos](Teoricas/3 - Bases De Datos.pdf)
 4. Ontologías
 5. Alineamientos de a pares, similitud
 6. Alineamientos múltiples
